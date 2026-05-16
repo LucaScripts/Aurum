@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURUM — Propriedades de Distinção</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream:   #F5F0E8;
+    --ivory:   #EDE8DC;
+    --charcoal:#1A1814;
+    --gold:    #C9A96E;
+    --gold-lt: #E2C99A;
+    --muted:   #7A7468;
+    --white:   #FDFBF7;
+  }
+
+  html { font-size: 16px; }
+
+  body {
+    background: var(--charcoal);
+    color: var(--cream);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CURSOR ── */
+  #cursor {
+    position: fixed; top: 0; left: 0; z-index: 9999;
+    pointer-events: none;
+  }
+  #cursor-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--gold);
+    position: absolute; transform: translate(-50%,-50%);
+    transition: transform .15s ease, opacity .2s;
+  }
+  #cursor-ring {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(201,169,110,.45);
+    position: absolute; transform: translate(-50%,-50%);
+    transition: width .35s ease, height .35s ease, border-color .35s ease, transform .08s linear;
+  }
+  body.cursor-hover #cursor-ring {
+    width: 60px; height: 60px;
+    border-color: rgba(201,169,110,.9);
+  }
+  body.cursor-hover #cursor-dot { transform: translate(-50%,-50%) scale(0); }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2rem 4rem;
+    mix-blend-mode: normal;
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem; font-weight: 300; letter-spacing: .35em;
+    color: var(--cream); text-transform: uppercase;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 3rem; list-style: none; }
+  .nav-links a {
+    font-size: .65rem; letter-spacing: .22em; text-transform: uppercase;
+    color: rgba(245,240,232,.65); text-decoration: none;
+    transition: color .3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    font-size: .6rem; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--gold); border: 1px solid rgba(201,169,110,.5);
+    padding: .6rem 1.6rem; text-decoration: none;
+    transition: background .3s, color .3s;
+  }
+  .nav-cta:hover { background: var(--gold); color: var(--charcoal); }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative; width: 100vw; height: 100vh;
+    overflow: hidden; display: flex; align-items: flex-end;
+    padding: 0 4rem 5rem;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1800&q=85') center/cover no-repeat;
+    transform-origin: center;
+    will-change: transform;
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(26,24,20,.85) 0%, rgba(26,24,20,.1) 60%, transparent 100%);
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 680px; }
+  .hero-label {
+    font-size: .58rem; letter-spacing: .35em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1.4rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .hero-label::before {
+    content: ''; display: block; width: 40px; height: 1px;
+    background: var(--gold);
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 7vw, 6.5rem);
+    font-weight: 300; line-height: 1.0;
+    color: var(--cream); margin-bottom: 1.8rem;
+    overflow: hidden;
+  }
+  .hero-title em { font-style: italic; color: var(--gold-lt); }
+  .hero-sub {
+    font-size: .7rem; letter-spacing: .12em; line-height: 2;
+    color: rgba(245,240,232,.55); max-width: 380px; margin-bottom: 2.8rem;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 1.2rem;
+    font-size: .62rem; letter-spacing: .25em; text-transform: uppercase;
+    color: var(--cream); text-decoration: none;
+    transition: gap .4s ease;
+  }
+  .hero-cta::after {
+    content: ''; display: block; width: 48px; height: 1px;
+    background: var(--gold); transition: width .4s ease;
+  }
+  .hero-cta:hover { gap: 2rem; }
+  .hero-cta:hover::after { width: 80px; }
+
+  .hero-scroll {
+    position: absolute; bottom: 5rem; right: 4rem; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; gap: .8rem;
+    font-size: .5rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--muted); writing-mode: vertical-rl;
+  }
+  .hero-scroll::after {
+    content: ''; width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollLine 2.2s ease-in-out infinite;
+  }
+  @keyframes scrollLine {
+    0%   { transform: scaleY(0); transform-origin: top; }
+    50%  { transform: scaleY(1); transform-origin: top; }
+    51%  { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* ── MARQUEE ── */
+  .marquee-wrap {
+    background: var(--gold); padding: .9rem 0; overflow: hidden;
+    position: relative; z-index: 3;
+  }
+  .marquee-track {
+    display: flex; gap: 4rem; white-space: nowrap;
+    animation: marquee 28s linear infinite;
+  }
+  .marquee-track span {
+    font-size: .55rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--charcoal); font-weight: 400;
+    display: flex; align-items: center; gap: 2rem;
+  }
+  .marquee-track span::after {
+    content: '◆'; font-size: .4rem; color: rgba(26,24,20,.4);
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* ── FEATURED ── */
+  #featured {
+    padding: 10rem 4rem;
+    background: var(--charcoal);
+  }
+  .section-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 5rem;
+  }
+  .section-label {
+    font-size: .58rem; letter-spacing: .35em; text-transform: uppercase;
+    color: var(--gold); display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 1.2rem;
+  }
+  .section-label::before {
+    content: ''; width: 30px; height: 1px; background: var(--gold);
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 4vw, 3.8rem);
+    font-weight: 300; line-height: 1.1; color: var(--cream);
+  }
+  .section-title em { font-style: italic; color: var(--gold-lt); }
+  .section-count {
+    font-size: .58rem; letter-spacing: .25em; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .properties-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 2px;
+  }
+  .prop-card {
+    position: relative; overflow: hidden;
+    background: #0f0e0c;
+  }
+  .prop-card:first-child {
+    grid-row: span 2;
+    height: 85vh;
+  }
+  .prop-card:not(:first-child) { height: 42vh; }
+
+  .prop-img {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    transition: transform 1.2s cubic-bezier(.16,1,.3,1), filter .8s;
+    filter: brightness(.82);
+    will-change: transform;
+  }
+  .prop-card:hover .prop-img {
+    transform: scale(1.06);
+    filter: brightness(.7);
+  }
+  .prop-info {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 2.5rem 2rem;
+    background: linear-gradient(to top, rgba(26,24,20,.9) 0%, transparent 100%);
+    transform: translateY(30px); opacity: 0;
+    transition: transform .6s cubic-bezier(.16,1,.3,1), opacity .6s;
+  }
+  .prop-card:hover .prop-info { transform: translateY(0); opacity: 1; }
+  .prop-location {
+    font-size: .55rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: .5rem;
+  }
+  .prop-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem; font-weight: 300;
+    color: var(--cream); margin-bottom: .4rem;
+  }
+  .prop-price {
+    font-size: .65rem; letter-spacing: .15em;
+    color: rgba(245,240,232,.55);
+  }
+
+  /* ── PARALLAX STRIP ── */
+  #parallax-strip {
+    position: relative; height: 70vh; overflow: hidden;
+  }
+  .pstrip-bg {
+    position: absolute; inset: -20%;
+    background: url('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1800&q=85') center/cover no-repeat;
+    will-change: transform;
+  }
+  .pstrip-overlay {
+    position: absolute; inset: 0;
+    background: rgba(26,24,20,.55);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; text-align: center;
+    padding: 0 2rem;
+  }
+  .pstrip-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4.5vw, 4.2rem);
+    font-weight: 300; font-style: italic;
+    line-height: 1.25; color: var(--cream); max-width: 860px;
+    margin-bottom: 2rem;
+  }
+  .pstrip-attr {
+    font-size: .58rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  /* ── STATS ── */
+  #stats {
+    background: var(--ivory); padding: 7rem 4rem;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+  .stat-item {
+    background: var(--ivory); padding: 3rem 2rem;
+    border-right: 1px solid rgba(26,24,20,.08);
+    text-align: center;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 5vw, 5rem); font-weight: 300;
+    color: var(--charcoal); line-height: 1;
+    margin-bottom: .5rem;
+  }
+  .stat-num sup {
+    font-size: .4em; vertical-align: super; color: var(--gold);
+  }
+  .stat-label {
+    font-size: .56rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── COLLECTION ── */
+  #collection {
+    background: var(--charcoal); padding: 10rem 4rem;
+  }
+  .collection-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+    margin-top: 5rem;
+  }
+  .coll-card {
+    position: relative; overflow: hidden; cursor: none;
+  }
+  .coll-img-wrap {
+    overflow: hidden; height: 55vh;
+    clip-path: inset(0 0 0 0);
+  }
+  .coll-img {
+    width: 100%; height: 100%; object-fit: cover;
+    display: block; transition: transform 1.4s cubic-bezier(.16,1,.3,1);
+    will-change: transform;
+  }
+  .coll-card:hover .coll-img { transform: scale(1.08); }
+  .coll-meta {
+    padding: 1.6rem 0 0;
+  }
+  .coll-tag {
+    font-size: .52rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: .5rem;
+  }
+  .coll-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 300; color: var(--cream);
+    margin-bottom: .4rem;
+  }
+  .coll-price {
+    font-size: .62rem; letter-spacing: .12em;
+    color: rgba(245,240,232,.4);
+  }
+  .coll-line {
+    width: 0; height: 1px; background: var(--gold);
+    margin-top: 1rem;
+    transition: width .8s cubic-bezier(.16,1,.3,1);
+  }
+  .coll-card:hover .coll-line { width: 100%; }
+
+  /* ── FULL REVEAL ── */
+  #reveal-section {
+    height: 200vh; position: relative;
+  }
+  .reveal-sticky {
+    position: sticky; top: 0; height: 100vh;
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  .reveal-img {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1613977257363-707ba9348227?w=1800&q=85') center/cover no-repeat;
+    clip-path: inset(8% 12%);
+    will-change: clip-path;
+  }
+  .reveal-overlay {
+    position: absolute; inset: 0;
+    background: rgba(26,24,20,.4);
+    clip-path: inset(8% 12%);
+    will-change: clip-path;
+  }
+  .reveal-text {
+    position: relative; z-index: 2; text-align: center; padding: 2rem;
+  }
+  .reveal-text h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 5vw, 5rem); font-weight: 300;
+    color: var(--cream); line-height: 1.1;
+  }
+  .reveal-text h2 em { font-style: italic; color: var(--gold-lt); }
+
+  /* ── CONTACT ── */
+  #contact {
+    background: var(--cream); padding: 10rem 4rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8rem;
+    align-items: center;
+  }
+  .contact-left h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 4vw, 4rem); font-weight: 300;
+    color: var(--charcoal); line-height: 1.1; margin-bottom: 1.5rem;
+  }
+  .contact-left h2 em { font-style: italic; color: var(--gold); }
+  .contact-left p {
+    font-size: .68rem; line-height: 2; letter-spacing: .06em;
+    color: var(--muted); max-width: 380px; margin-bottom: 2.5rem;
+  }
+  .contact-email {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; color: var(--charcoal); text-decoration: none;
+    border-bottom: 1px solid var(--gold); padding-bottom: .3rem;
+    transition: color .3s;
+  }
+  .contact-email:hover { color: var(--gold); }
+
+  .contact-form { display: flex; flex-direction: column; gap: 1.5rem; }
+  .form-group { position: relative; }
+  .form-group input,
+  .form-group select {
+    width: 100%; background: transparent;
+    border: none; border-bottom: 1px solid rgba(26,24,20,.2);
+    padding: .8rem 0; font-family: 'Montserrat', sans-serif;
+    font-size: .65rem; letter-spacing: .12em; color: var(--charcoal);
+    outline: none; transition: border-color .3s; appearance: none;
+  }
+  .form-group input:focus { border-bottom-color: var(--gold); }
+  .form-group label {
+    position: absolute; top: .8rem; left: 0;
+    font-size: .58rem; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--muted); pointer-events: none;
+    transition: transform .3s, font-size .3s, color .3s;
+  }
+  .form-group input:focus ~ label,
+  .form-group input:not(:placeholder-shown) ~ label {
+    transform: translateY(-120%); font-size: .5rem; color: var(--gold);
+  }
+  .form-btn {
+    background: var(--charcoal); color: var(--cream);
+    border: none; padding: 1.1rem 2.5rem;
+    font-family: 'Montserrat', sans-serif;
+    font-size: .6rem; letter-spacing: .3em; text-transform: uppercase;
+    cursor: none; align-self: flex-start;
+    transition: background .3s, transform .2s;
+  }
+  .form-btn:hover { background: var(--gold); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #0f0e0c; padding: 4rem 4rem 3rem;
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid rgba(201,169,110,.12);
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; font-weight: 300; letter-spacing: .3em;
+    color: var(--cream);
+  }
+  .footer-logo span { color: var(--gold); }
+  .footer-copy {
+    font-size: .5rem; letter-spacing: .2em; text-transform: uppercase;
+    color: rgba(245,240,232,.25);
+  }
+  .footer-socials { display: flex; gap: 2rem; }
+  .footer-socials a {
+    font-size: .5rem; letter-spacing: .25em; text-transform: uppercase;
+    color: rgba(245,240,232,.35); text-decoration: none;
+    transition: color .3s;
+  }
+  .footer-socials a:hover { color: var(--gold); }
+
+  /* ── UTILITIES ── */
+  .line-wrap { overflow: hidden; }
+  .fade-up { opacity: 0; transform: translateY(40px); }
+  .clip-reveal { clip-path: inset(100% 0 0 0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 1.5rem 2rem; }
+    .nav-links, .nav-cta { display: none; }
+    #hero { padding: 0 2rem 4rem; }
+    .properties-grid { grid-template-columns: 1fr; }
+    .prop-card:first-child { height: 70vw; }
+    .prop-card:not(:first-child) { height: 50vw; }
+    #stats { grid-template-columns: repeat(2,1fr); }
+    .collection-grid { grid-template-columns: 1fr; }
+    #contact { grid-template-columns: 1fr; gap: 4rem; padding: 6rem 2rem; }
+    #featured, #collection { padding: 6rem 2rem; }
+    footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor">
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">AUR<span>U</span>M</a>
+  <ul class="nav-links">
+    <li><a href="#featured">Propriedades</a></li>
+    <li><a href="#collection">Coleção</a></li>
+    <li><a href="#contact">Contato</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Agendar Visita</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-label">Propriedades de distinção</div>
+    <h1 class="hero-title">
+      <div class="line-wrap"><span>Onde o luxo</span></div>
+      <div class="line-wrap"><span><em>encontra</em> a alma</span></div>
+    </h1>
+    <p class="hero-sub">Residências extraordinárias para aqueles que buscam não apenas um lar, mas uma declaração de existência.</p>
+    <a href="#featured" class="hero-cta">Descobrir propriedades</a>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marquee">
+    <span>Vila Nova Conceição</span><span>Jardins Exclusivos</span>
+    <span>Alphaville Residencial</span><span>Alto de Pinheiros</span>
+    <span>Itaim Bibi</span><span>Morumbi</span><span>Perdizes</span>
+    <span>Vila Nova Conceição</span><span>Jardins Exclusivos</span>
+    <span>Alphaville Residencial</span><span>Alto de Pinheiros</span>
+    <span>Itaim Bibi</span><span>Morumbi</span><span>Perdizes</span>
+  </div>
+</div>
+
+<!-- FEATURED PROPERTIES -->
+<section id="featured">
+  <div class="section-header">
+    <div>
+      <div class="section-label fade-up">Em destaque</div>
+      <h2 class="section-title fade-up">Propriedades <em>selecionadas</em><br>com maestria</h2>
+    </div>
+    <div class="section-count fade-up">024 — disponíveis</div>
+  </div>
+
+  <div class="properties-grid">
+    <div class="prop-card">
+      <img class="prop-img" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=85" alt="Mansão Jardins">
+      <div class="prop-info">
+        <div class="prop-location">Jardins, São Paulo</div>
+        <div class="prop-name">Mansão Jardins</div>
+        <div class="prop-price">R$ 28.500.000</div>
+      </div>
+    </div>
+    <div class="prop-card">
+      <img class="prop-img" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=900&q=85" alt="Penthouse Itaim">
+      <div class="prop-info">
+        <div class="prop-location">Itaim Bibi, São Paulo</div>
+        <div class="prop-name">Penthouse Itaim</div>
+        <div class="prop-price">R$ 14.200.000</div>
+      </div>
+    </div>
+    <div class="prop-card">
+      <img class="prop-img" src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=900&q=85" alt="Villa Morumbi">
+      <div class="prop-info">
+        <div class="prop-location">Morumbi, São Paulo</div>
+        <div class="prop-name">Villa Morumbi</div>
+        <div class="prop-price">R$ 9.800.000</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARALLAX STRIP -->
+<div id="parallax-strip">
+  <div class="pstrip-bg" id="pstripBg"></div>
+  <div class="pstrip-overlay">
+    <p class="pstrip-quote">"O espaço em que vivemos deve refletir quem queremos nos tornar."</p>
+    <span class="pstrip-attr">— Filosofia Aurum</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stat-item">
+    <div class="stat-num"><span class="count-num" data-target="340">0</span><sup>+</sup></div>
+    <div class="stat-label">Propriedades vendidas</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">R$<span class="count-num" data-target="2">0</span><sup>B+</sup></div>
+    <div class="stat-label">Em transações</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num"><span class="count-num" data-target="18">0</span><sup>+</sup></div>
+    <div class="stat-label">Anos de excelência</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num"><span class="count-num" data-target="98">0</span><sup>%</sup></div>
+    <div class="stat-label">Clientes satisfeitos</div>
+  </div>
+</section>
+
+<!-- COLLECTION -->
+<section id="collection">
+  <div class="section-header">
+    <div>
+      <div class="section-label fade-up">Nossa coleção</div>
+      <h2 class="section-title fade-up">Residências que<br>definem <em>épocas</em></h2>
+    </div>
+    <div class="section-count fade-up">Curadoria exclusiva</div>
+  </div>
+
+  <div class="collection-grid">
+    <div class="coll-card">
+      <div class="coll-img-wrap">
+        <img class="coll-img" src="https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?w=900&q=85" alt="Casa Alphaville">
+      </div>
+      <div class="coll-meta">
+        <div class="coll-tag">Alphaville · 850 m²</div>
+        <div class="coll-title">Casa Alphaville Reserve</div>
+        <div class="coll-price">R$ 7.400.000</div>
+        <div class="coll-line"></div>
+      </div>
+    </div>
+    <div class="coll-card">
+      <div class="coll-img-wrap">
+        <img class="coll-img" src="https://images.unsplash.com/photo-1591474200742-8e512e6f98f8?w=900&q=85" alt="Cobertura Alto Pinheiros">
+      </div>
+      <div class="coll-meta">
+        <div class="coll-tag">Alto de Pinheiros · 420 m²</div>
+        <div class="coll-title">Cobertura Panorâmica</div>
+        <div class="coll-price">R$ 11.600.000</div>
+        <div class="coll-line"></div>
+      </div>
+    </div>
+    <div class="coll-card">
+      <div class="coll-img-wrap">
+        <img class="coll-img" src="https://images.unsplash.com/photo-1613545325278-f24b0cae1224?w=900&q=85" alt="Mansão Granja Viana">
+      </div>
+      <div class="coll-meta">
+        <div class="coll-tag">Granja Viana · 1200 m²</div>
+        <div class="coll-title">Mansão Granja Viana</div>
+        <div class="coll-price">R$ 19.900.000</div>
+        <div class="coll-line"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FULL IMAGE REVEAL -->
+<section id="reveal-section">
+  <div class="reveal-sticky">
+    <div class="reveal-img" id="revealImg"></div>
+    <div class="reveal-overlay" id="revealOverlay"></div>
+    <div class="reveal-text">
+      <h2>Cada detalhe<br><em>conta uma história</em></h2>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-left">
+    <div class="section-label fade-up">Fale conosco</div>
+    <h2 class="fade-up">Encontre seu <em>lar ideal</em> com nossa curadoria</h2>
+    <p class="fade-up">Nossa equipe de especialistas está pronta para guiá-lo na aquisição da propriedade que reflete sua visão de vida extraordinária.</p>
+    <a href="mailto:contato@aurum.com.br" class="contact-email">contato@aurum.com.br</a>
+  </div>
+  <div class="contact-form fade-up">
+    <div class="form-group">
+      <input type="text" id="name" placeholder=" ">
+      <label for="name">Nome completo</label>
+    </div>
+    <div class="form-group">
+      <input type="email" id="email" placeholder=" ">
+      <label for="email">E-mail</label>
+    </div>
+    <div class="form-group">
+      <input type="tel" id="phone" placeholder=" ">
+      <label for="phone">Telefone</label>
+    </div>
+    <div class="form-group">
+      <input type="text" id="interest" placeholder=" ">
+      <label for="interest">Tipo de propriedade</label>
+    </div>
+    <button class="form-btn">Enviar mensagem</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">AUR<span>U</span>M</div>
+  <div class="footer-copy">© 2025 Aurum Imóveis · Todos os direitos reservados</div>
+  <div class="footer-socials">
+    <a href="#">Instagram</a>
+    <a href="#">LinkedIn</a>
+    <a href="#">WhatsApp</a>
+  </div>
+</footer>
+
+<script>
+// ── LENIS SMOOTH SCROLL ──
+const lenis = new Lenis({
+  duration: 1.6,
+  easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+  smoothWheel: true,
+});
+function rafLoop(time) { lenis.raf(time); requestAnimationFrame(rafLoop); }
+requestAnimationFrame(rafLoop);
+lenis.on('scroll', ScrollTrigger.update);
+
+// ── GSAP SETUP ──
+gsap.registerPlugin(ScrollTrigger);
+gsap.ticker.lagSmoothing(0);
+
+// ── CUSTOM CURSOR ──
+const cursorDot  = document.getElementById('cursor-dot');
+const cursorRing = document.getElementById('cursor-ring');
+let mx = window.innerWidth/2, my = window.innerHeight/2;
+let rx = mx, ry = my;
+
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+gsap.set(cursorDot,  { xPercent: -50, yPercent: -50 });
+gsap.set(cursorRing, { xPercent: -50, yPercent: -50 });
+
+function animateCursor() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  gsap.set(cursorDot,  { x: mx, y: my });
+  gsap.set(cursorRing, { x: rx, y: ry });
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+document.querySelectorAll('a, button, .prop-card, .coll-card').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+});
+
+// ── NAV FADE ──
+gsap.from('#nav', { opacity: 0, y: -20, duration: 1.4, delay: .5, ease: 'power3.out' });
+
+// ── HERO ANIMATIONS ──
+const heroLines = gsap.utils.toArray('.hero-title .line-wrap span');
+gsap.from(heroLines, {
+  yPercent: 110, opacity: 0, duration: 1.3, stagger: .12,
+  ease: 'power4.out', delay: .8
+});
+gsap.from('.hero-label', { opacity: 0, x: -20, duration: 1, delay: .6, ease: 'power3.out' });
+gsap.from('.hero-sub',   { opacity: 0, y: 20,  duration: 1, delay: 1.2, ease: 'power3.out' });
+gsap.from('.hero-cta',   { opacity: 0, y: 20,  duration: 1, delay: 1.4, ease: 'power3.out' });
+gsap.from('.hero-scroll',{ opacity: 0, duration: 1, delay: 2, ease: 'power3.out' });
+
+// ── HERO PARALLAX ──
+gsap.to('#heroBg', {
+  yPercent: 30,
+  ease: 'none',
+  scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 1.2 }
+});
+
+// ── PARALLAX STRIP ──
+gsap.to('#pstripBg', {
+  yPercent: 18,
+  ease: 'none',
+  scrollTrigger: { trigger: '#parallax-strip', start: 'top bottom', end: 'bottom top', scrub: 1.4 }
+});
+
+// ── FADE UP ELEMENTS ──
+gsap.utils.toArray('.fade-up').forEach(el => {
+  gsap.to(el, {
+    opacity: 1, y: 0, duration: 1.1, ease: 'power3.out',
+    scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' }
+  });
+});
+
+// ── PROPERTIES GRID ──
+gsap.utils.toArray('.prop-card').forEach((card, i) => {
+  gsap.from(card, {
+    opacity: 0, y: 60, duration: 1.2, ease: 'power3.out',
+    scrollTrigger: { trigger: card, start: 'top 90%', toggleActions: 'play none none none' },
+    delay: i * 0.12
+  });
+});
+
+// ── QUOTE REVEAL ──
+gsap.from('.pstrip-quote', {
+  opacity: 0, y: 40, duration: 1.4, ease: 'power3.out',
+  scrollTrigger: { trigger: '#parallax-strip', start: 'top 70%', toggleActions: 'play none none none' }
+});
+
+// ── COUNTER ANIMATION ──
+document.querySelectorAll('.count-num').forEach(el => {
+  const target = +el.dataset.target;
+  ScrollTrigger.create({
+    trigger: el,
+    start: 'top 85%',
+    onEnter: () => gsap.to({ val: 0 }, {
+      val: target, duration: 2.2, ease: 'power2.out',
+      onUpdate: function() { el.textContent = Math.floor(this.targets()[0].val); }
+    })
+  });
+});
+
+// ── STAT ITEMS ──
+gsap.utils.toArray('.stat-item').forEach((item, i) => {
+  gsap.from(item, {
+    opacity: 0, y: 40, duration: 1, ease: 'power3.out',
+    scrollTrigger: { trigger: item, start: 'top 88%' },
+    delay: i * 0.1
+  });
+});
+
+// ── COLLECTION CARDS ──
+gsap.utils.toArray('.coll-card').forEach((card, i) => {
+  gsap.from(card, {
+    opacity: 0, y: 80, duration: 1.3, ease: 'power3.out',
+    scrollTrigger: { trigger: card, start: 'top 88%' },
+    delay: i * 0.15
+  });
+});
+
+// ── FULL REVEAL SCROLL ──
+gsap.to(['#revealImg', '#revealOverlay'], {
+  clipPath: 'inset(0% 0%)',
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '#reveal-section', start: 'top top',
+    end: 'center center', scrub: 1.2
+  }
+});
+gsap.from('.reveal-text h2', {
+  opacity: 0, y: 50, duration: 1,
+  scrollTrigger: {
+    trigger: '#reveal-section', start: '30% top',
+    toggleActions: 'play none none none'
+  }
+});
+
+// ── COLLECTION IMG PARALLAX ──
+gsap.utils.toArray('.coll-img').forEach(img => {
+  gsap.to(img, {
+    yPercent: -8,
+    ease: 'none',
+    scrollTrigger: { trigger: img, start: 'top bottom', end: 'bottom top', scrub: 1.5 }
+  });
+});
+
+// ── NAV SCROLL STYLE ──
+ScrollTrigger.create({
+  start: 'top -80',
+  onUpdate: self => {
+    const nav = document.getElementById('nav');
+    if (self.progress > 0) {
+      nav.style.background = 'rgba(26,24,20,.88)';
+      nav.style.backdropFilter = 'blur(12px)';
+      nav.style.transition = 'background .4s, backdrop-filter .4s';
+    } else {
+      nav.style.background = 'transparent';
+      nav.style.backdropFilter = 'none';
+    }
+  }
+});
+</script>
+</body>
+</html>
